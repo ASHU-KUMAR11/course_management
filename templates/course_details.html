@@ -1,0 +1,690 @@
+{% extends "base.html" %}
+
+{% block title %}{{ course.course_name }} - EduLearn{% endblock %}
+
+{% block content %}
+<div class="course-details-page">
+    <!-- Course Header -->
+    <div class="course-header">
+        <div class="header-background">
+            <div class="header-content">
+                <div class="course-breadcrumb">
+                    <a href="{{ url_for('courses') }}">Courses</a>
+                    <i class="fas fa-chevron-right"></i>
+                    <span>{{ course.course_name }}</span>
+                </div>
+                
+                <div class="course-title-section">
+                    <h1 class="course-title">{{ course.course_name }}</h1>
+                    <p class="course-code">{{ course.course_code }}</p>
+                    <div class="course-badges">
+                        {% if course.status == 'Active' %}
+                            <span class="status-badge active">Active</span>
+                        {% elif course.status == 'Upcoming' %}
+                            <span class="status-badge upcoming">Upcoming</span>
+                        {% else %}
+                            <span class="status-badge completed">Completed</span>
+                        {% endif %}
+                        <span class="department-badge">{{ course.department }}</span>
+                        <span class="credits-badge">{{ course.credits }} Credits</span>
+                    </div>
+                </div>
+                
+                <div class="course-meta-info">
+                    <div class="meta-item">
+                        <i class="fas fa-user-tie"></i>
+                        <div class="meta-content">
+                            <span class="meta-label">Instructor</span>
+                            <span class="meta-value">{{ course.instructor_name or 'Not Assigned' }}</span>
+                        </div>
+                    </div>
+                    
+                    {% if course.start_date and course.end_date %}
+                    <div class="meta-item">
+                        <i class="fas fa-calendar-alt"></i>
+                        <div class="meta-content">
+                            <span class="meta-label">Duration</span>
+                            <span class="meta-value">
+    {% if course.start_date and course.start_date != 'None' %}
+        {{ course.start_date[:10] if course.start_date else 'TBD' }}
+    {% else %}
+        TBD
+    {% endif %} - 
+    {% if course.end_date and course.end_date != 'None' %}
+        {{ course.end_date[:10] if course.end_date else 'TBD' }}
+    {% else %}
+        TBD
+    {% endif %}
+</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    {% if course.max_students %}
+                    <div class="meta-item">
+                        <i class="fas fa-users"></i>
+                        <div class="meta-content">
+                            <span class="meta-label">Capacity</span>
+                            <span class="meta-value">{{ course.max_students }} Students Max</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Course Content -->
+    <div class="course-content">
+        <div class="content-main">
+            <!-- Description Section -->
+            <div class="content-section">
+                <h2>Course Description</h2>
+                <div class="description-content">
+                    <p>{{ course.description }}</p>
+                </div>
+            </div>
+            
+            <!-- Learning Outcomes -->
+            <div class="content-section">
+                <h2>What You'll Learn</h2>
+                <div class="outcomes-grid">
+                    <div class="outcome-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Fundamental concepts and principles</span>
+                    </div>
+                    <div class="outcome-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Practical skills and applications</span>
+                    </div>
+                    <div class="outcome-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Industry best practices</span>
+                    </div>
+                    <div class="outcome-item">
+                        <i class="fas fa-check-circle"></i>
+                        <span>Problem-solving techniques</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Assignments Section -->
+            {% if assignments %}
+            <div class="content-section">
+                <h2>Assignments & Projects</h2>
+                <div class="assignments-list">
+                    {% for assignment in assignments %}
+                    <div class="assignment-card">
+                        <div class="assignment-header">
+                            <h3>{{ assignment.title }}</h3>
+                            {% if assignment.is_published %}
+                                <span class="published-badge">Published</span>
+                            {% else %}
+                                <span class="draft-badge">Draft</span>
+                            {% endif %}
+                        </div>
+                        <p class="assignment-description">{{ assignment.description[:150] }}{% if assignment.description|length > 150 %}...{% endif %}</p>
+                        <div class="assignment-meta">
+                            <div class="meta-info">
+                                <i class="fas fa-calendar"></i>
+                                <span>Due: {% if assignment.due_date and assignment.due_date != 'None' %}{{ assignment.due_date[:10] if assignment.due_date else 'No due date' }}{% else %}No due date{% endif %}</span>
+                            </div>
+                            <div class="meta-info">
+                                <i class="fas fa-star"></i>
+                                <span>{{ assignment.max_points }} Points</span>
+                            </div>
+                            <div class="meta-info">
+                                <i class="fas fa-tag"></i>
+                                <span>{{ assignment.assignment_type }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        
+        <!-- Sidebar -->
+        <div class="content-sidebar">
+            <!-- Enrollment Card -->
+            {% if current_user.is_student() %}
+            <div class="sidebar-card enrollment-card">
+                <div class="card-header">
+                    <i class="fas fa-user-plus"></i>
+                    <h3>Course Enrollment</h3>
+                </div>
+                <div class="card-content">
+                    {% if is_enrolled %}
+                        <div class="enrolled-status">
+                            <i class="fas fa-check-circle"></i>
+                            <span>You are enrolled in this course</span>
+                        </div>
+                        <button class="btn-view-course" onclick="window.location.href='#assignments'">
+                            View Assignments
+                        </button>
+                    {% else %}
+                        <p class="enrollment-text">Join this course to access assignments and track your progress.</p>
+                        {% if course.status == 'Active' %}
+                            <a href="{{ url_for('enroll_course', course_id=course.course_id) }}" class="btn-enroll">
+                                <i class="fas fa-plus"></i> Enroll Now
+                            </a>
+                        {% else %}
+                            <button class="btn-disabled" disabled>
+                                <i class="fas fa-lock"></i> Enrollment Closed
+                            </button>
+                        {% endif %}
+                    {% endif %}
+                </div>
+            </div>
+            {% endif %}
+            
+            <!-- Course Stats -->
+            <div class="sidebar-card stats-card">
+                <div class="card-header">
+                    <i class="fas fa-chart-bar"></i>
+                    <h3>Course Statistics</h3>
+                </div>
+                <div class="card-content">
+                    <div class="stat-item">
+                        <span class="stat-label">Assignments</span>
+                        <span class="stat-value">{{ assignments|length }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Credits</span>
+                        <span class="stat-value">{{ course.credits }}</span>
+                    </div>
+                    <div class="stat-item">
+                        <span class="stat-label">Department</span>
+                        <span class="stat-value">{{ course.department }}</span>
+                    </div>
+                    {% if course.max_students %}
+                    <div class="stat-item">
+                        <span class="stat-label">Max Students</span>
+                        <span class="stat-value">{{ course.max_students }}</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="sidebar-card actions-card">
+                <div class="card-header">
+                    <i class="fas fa-bolt"></i>
+                    <h3>Quick Actions</h3>
+                </div>
+                <div class="card-content">
+                    <button class="action-btn" onclick="window.print()">
+                        <i class="fas fa-print"></i> Print Course Info
+                    </button>
+                    {% if current_user.is_instructor() or current_user.is_admin() %}
+                        <a href="{{ url_for('create_course') }}" class="action-btn">
+                            <i class="fas fa-edit"></i> Edit Course
+                        </a>
+                    {% endif %}
+                    <button class="action-btn" onclick="navigator.share ? navigator.share({title: '{{ course.course_name }}', url: window.location.href}) : alert('Share link copied!')">
+                        <i class="fas fa-share"></i> Share Course
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.course-details-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Course Header */
+.course-header {
+    margin: -20px -20px 40px -20px;
+}
+
+.header-background {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    padding: 60px 40px;
+    color: white;
+    position: relative;
+    overflow: hidden;
+}
+
+.header-background::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.header-content {
+    position: relative;
+    z-index: 1;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+
+.course-breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 24px;
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+.course-breadcrumb a {
+    color: white;
+    text-decoration: none;
+}
+
+.course-breadcrumb a:hover {
+    text-decoration: underline;
+}
+
+.course-title-section {
+    margin-bottom: 32px;
+}
+
+.course-title {
+    font-size: 3rem;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+    line-height: 1.2;
+}
+
+.course-code {
+    font-size: 1.3rem;
+    opacity: 0.9;
+    margin: 0 0 20px 0;
+}
+
+.course-badges {
+    display: flex;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.status-badge, .department-badge, .credits-badge {
+    padding: 6px 16px;
+    border-radius: 20px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.status-badge.active {
+    background: rgba(74, 222, 128, 0.2);
+    color: white;
+    border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.status-badge.upcoming {
+    background: rgba(251, 191, 36, 0.2);
+    color: white;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.status-badge.completed {
+    background: rgba(107, 114, 128, 0.2);
+    color: white;
+    border: 1px solid rgba(107, 114, 128, 0.3);
+}
+
+.department-badge, .credits-badge {
+    background: rgba(255, 255, 255, 0.2);
+    color: white;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.course-meta-info {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 24px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.meta-item i {
+    font-size: 1.5rem;
+    opacity: 0.9;
+}
+
+.meta-content {
+    display: flex;
+    flex-direction: column;
+}
+
+.meta-label {
+    font-size: 0.85rem;
+    opacity: 0.8;
+    margin-bottom: 2px;
+}
+
+.meta-value {
+    font-weight: 600;
+}
+
+/* Course Content */
+.course-content {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 40px;
+}
+
+.content-main {
+    display: flex;
+    flex-direction: column;
+    gap: 32px;
+}
+
+.content-section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0 0 20px 0;
+}
+
+.description-content {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+    line-height: 1.7;
+    color: #4b5563;
+}
+
+.outcomes-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 16px;
+}
+
+.outcome-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px;
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 8px;
+}
+
+.outcome-item i {
+    color: #22c55e;
+    font-size: 1.2rem;
+}
+
+.assignments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.assignment-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+    transition: all 0.2s ease;
+}
+
+.assignment-card:hover {
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.assignment-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+}
+
+.assignment-header h3 {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0;
+}
+
+.published-badge, .draft-badge {
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.published-badge {
+    background: #dcfce7;
+    color: #166534;
+}
+
+.draft-badge {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.assignment-description {
+    color: #6b7280;
+    margin: 0 0 16px 0;
+    line-height: 1.6;
+}
+
+.assignment-meta {
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.meta-info {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.meta-info i {
+    color: #0056d2;
+}
+
+/* Sidebar */
+.content-sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.sidebar-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.card-header {
+    padding: 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.card-header i {
+    color: #0056d2;
+    font-size: 1.2rem;
+}
+
+.card-header h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0;
+}
+
+.card-content {
+    padding: 20px;
+}
+
+/* Enrollment Card */
+.enrolled-status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px;
+    background: #dcfce7;
+    color: #166534;
+    border-radius: 8px;
+    margin-bottom: 16px;
+    font-weight: 500;
+}
+
+.enrolled-status i {
+    color: #22c55e;
+}
+
+.enrollment-text {
+    color: #6b7280;
+    margin-bottom: 16px;
+    line-height: 1.6;
+}
+
+.btn-enroll, .btn-view-course {
+    width: 100%;
+    padding: 12px;
+    background: linear-gradient(135deg, #0056d2 0%, #0047b3 100%);
+    color: white;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-decoration: none;
+    text-align: center;
+    display: block;
+}
+
+.btn-enroll:hover, .btn-view-course:hover {
+    background: linear-gradient(135deg, #0047b3 0%, #0038a1 100%);
+    text-decoration: none;
+    color: white;
+}
+
+.btn-disabled {
+    width: 100%;
+    padding: 12px;
+    background: #e5e7eb;
+    color: #9ca3af;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: not-allowed;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+/* Stats Card */
+.stat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 8px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.stat-item:last-child {
+    border-bottom: none;
+}
+
+.stat-label {
+    color: #6b7280;
+    font-size: 0.9rem;
+}
+
+.stat-value {
+    font-weight: 600;
+    color: #1a202c;
+}
+
+/* Actions Card */
+.action-btn {
+    width: 100%;
+    padding: 10px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #374151;
+    text-decoration: none;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 8px;
+}
+
+.action-btn:hover {
+    background: #e5e7eb;
+    text-decoration: none;
+    color: #374151;
+}
+
+.action-btn:last-child {
+    margin-bottom: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 968px) {
+    .course-content {
+        grid-template-columns: 1fr;
+    }
+    
+    .header-background {
+        padding: 40px 20px;
+    }
+    
+    .course-title {
+        font-size: 2.2rem;
+    }
+    
+    .course-meta-info {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+}
+
+@media (max-width: 640px) {
+    .course-title {
+        font-size: 1.8rem;
+    }
+    
+    .course-badges {
+        flex-direction: column;
+        gap: 8px;
+    }
+    
+    .outcomes-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .assignment-meta {
+        flex-direction: column;
+        gap: 8px;
+    }
+}
+</style>
+{% endblock %}

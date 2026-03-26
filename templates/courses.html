@@ -1,0 +1,1151 @@
+{% extends "base.html" %}
+
+{% block title %}Courses - EduLearn{% endblock %}
+
+{% block content %}
+<div class="courses-page">
+    <!-- Header Section -->
+    <div class="courses-header">
+        <div class="header-content">
+            <h1>Explore Courses</h1>
+            <p>Discover and enroll in courses that match your interests and career goals</p>
+        </div>
+        {% if current_user.is_instructor() or current_user.is_admin() %}
+            <a href="{{ url_for('create_course') }}" class="btn-create-course">
+                <i class="fas fa-plus"></i> Create New Course
+            </a>
+        {% endif %}
+    </div>
+
+    <!-- Search and Filter Section -->
+    <div class="search-filter-section">
+        <div class="search-bar">
+            <div class="search-input-wrapper">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search courses..." id="courseSearch">
+            </div>
+            <button class="btn-search">Search</button>
+        </div>
+        
+        <div class="filter-options">
+            <div class="filter-group">
+                <label for="departmentFilter">Department</label>
+                <select id="departmentFilter">
+                    <option value="">All Departments</option>
+                    <option value="Computer Science">Computer Science</option>
+                    <option value="Business">Business</option>
+                    <option value="Engineering">Engineering</option>
+                    <option value="Mathematics">Mathematics</option>
+                    <option value="Science">Science</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="statusFilter">Status</label>
+                <select id="statusFilter">
+                    <option value="">All Status</option>
+                    <option value="Active">Active</option>
+                    <option value="Upcoming">Upcoming</option>
+                    <option value="Completed">Completed</option>
+                </select>
+            </div>
+            
+            <div class="filter-group">
+                <label for="sortBy">Sort By</label>
+                <select id="sortBy">
+                    <option value="name">Course Name</option>
+                    <option value="date">Start Date</option>
+                    <option value="credits">Credits</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Courses Grid -->
+    <div class="courses-grid">
+        {% for course in courses %}
+            <div class="course-card" data-department="{{ course.department }}" data-status="{{ course.status }}">
+                <div class="course-image">
+                    <div class="course-image-placeholder">
+                        <i class="fas fa-book-open"></i>
+                    </div>
+                    {% if course.status == 'Active' %}
+                        <span class="course-status active">Active</span>
+                    {% elif course.status == 'Upcoming' %}
+                        <span class="course-status upcoming">Upcoming</span>
+                    {% else %}
+                        <span class="course-status completed">Completed</span>
+                    {% endif %}
+                </div>
+                
+                <div class="course-content">
+                    <div class="course-header-info">
+                        <h3 class="course-title">{{ course.course_name }}</h3>
+                        <p class="course-code">{{ course.course_code }}</p>
+                    </div>
+                    
+                    <div class="course-meta">
+                        <div class="meta-item">
+                            <i class="fas fa-user-tie"></i>
+                            <span>{{ course.instructor_name or 'Not Assigned' }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-building"></i>
+                            <span>{{ course.department }}</span>
+                        </div>
+                        <div class="meta-item">
+                            <i class="fas fa-coins"></i>
+                            <span>{{ course.credits }} Credits</span>
+                        </div>
+                    </div>
+                    
+                    <p class="course-description">{{ course.description[:100] }}{% if course.description|length > 100 %}...{% endif %}</p>
+                    
+                    <div class="course-footer">
+                        <div class="course-stats">
+                            {% if course.max_students %}
+                                <span class="stat">
+                                    <i class="fas fa-users"></i>
+                                    {{ course.max_students }} Max
+                                </span>
+                            {% endif %}
+                            {% if course.start_date %}
+                                <span class="stat">
+                                    <i class="fas fa-calendar"></i>
+                                    {% if course.start_date and course.start_date != 'None' %}
+                                        {{ course.start_date[:10] if course.start_date else 'TBD' }}
+                                    {% else %}
+                                        TBD
+                                    {% endif %}
+                                </span>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="course-actions">
+                            <a href="{{ url_for('course_details', course_id=course.course_id) }}" class="btn-view">
+                                View Details
+                            </a>
+                            {% if current_user.is_student() and course.status == 'Active' %}
+                                <a href="{{ url_for('enroll_course', course_id=course.course_id) }}" class="btn-enroll">
+                                    Enroll Now
+                                </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        {% endfor %}
+        
+        {% if not courses %}
+            <div class="no-courses">
+                <div class="no-courses-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <h3>No Courses Available</h3>
+                <p>There are currently no courses available. Check back later or create a new course if you're an instructor.</p>
+                {% if current_user.is_instructor() or current_user.is_admin() %}
+                    <a href="{{ url_for('create_course') }}" class="btn-create-course">
+                        <i class="fas fa-plus"></i> Create First Course
+                    </a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+<style>
+.courses-page {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+.courses-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+    padding: 40px 0;
+    border-bottom: 2px solid #f3f4f6;
+}
+
+.header-content h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0 0 8px 0;
+}
+
+.header-content p {
+    font-size: 1.1rem;
+    color: #6b7280;
+    margin: 0;
+}
+
+.btn-create-course {
+    background: linear-gradient(135deg, #0056d2 0%, #0047b3 100%);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.2s ease;
+    box-shadow: 0 2px 8px rgba(0, 86, 210, 0.2);
+}
+
+.btn-create-course:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 86, 210, 0.3);
+    text-decoration: none;
+    color: white;
+}
+
+/* Search and Filter Section */
+.search-filter-section {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 32px;
+    margin-bottom: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.search-bar {
+    display: flex;
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.search-input-wrapper {
+    flex: 1;
+    position: relative;
+}
+
+.search-input-wrapper i {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6b7280;
+}
+
+.search-input-wrapper input {
+    width: 100%;
+    padding: 14px 16px 14px 48px;
+    border: 2px solid #e5e7eb;
+    border-radius: 10px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.search-input-wrapper input:focus {
+    outline: none;
+    border-color: #0056d2;
+    box-shadow: 0 0 0 3px rgba(0, 86, 210, 0.1);
+}
+
+.btn-search {
+    padding: 14px 24px;
+    background: #0056d2;
+    color: white;
+    border: none;
+    border-radius: 10px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.btn-search:hover {
+    background: #0047b3;
+}
+
+.filter-options {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+}
+
+.filter-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.filter-group label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.filter-group select {
+    padding: 10px 14px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    background: white;
+}
+
+.filter-group select:focus {
+    outline: none;
+    border-color: #0056d2;
+}
+
+/* Courses Grid */
+.courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.course-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    overflow: hidden;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.course-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+}
+
+.course-image {
+    position: relative;
+    height: 200px;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.course-image-placeholder {
+    font-size: 3rem;
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.course-status {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.course-status.active {
+    background: rgba(74, 222, 128, 0.2);
+    color: #166534;
+    border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.course-status.upcoming {
+    background: rgba(251, 191, 36, 0.2);
+    color: #92400e;
+    border: 1px solid rgba(251, 191, 36, 0.3);
+}
+
+.course-status.completed {
+    background: rgba(107, 114, 128, 0.2);
+    color: #374151;
+    border: 1px solid rgba(107, 114, 128, 0.3);
+}
+
+.course-content {
+    padding: 24px;
+}
+
+.course-header-info {
+    margin-bottom: 16px;
+}
+
+.course-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0 0 4px 0;
+    line-height: 1.3;
+}
+
+.course-code {
+    color: #6b7280;
+    font-size: 0.9rem;
+    font-weight: 600;
+    margin: 0;
+}
+
+.course-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px;
+    margin-bottom: 16px;
+}
+
+.meta-item {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.meta-item i {
+    color: #0056d2;
+    width: 14px;
+}
+
+.course-description {
+    color: #4b5563;
+    line-height: 1.6;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+}
+
+.course-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 16px;
+    border-top: 1px solid #f3f4f6;
+}
+
+.course-stats {
+    display: flex;
+    gap: 12px;
+}
+
+.stat {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.stat i {
+    color: #0056d2;
+}
+
+.course-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.btn-view {
+    padding: 8px 16px;
+    background: #f3f4f6;
+    color: #374151;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.btn-view:hover {
+    background: #e5e7eb;
+    text-decoration: none;
+    color: #374151;
+}
+
+.btn-enroll {
+    padding: 8px 16px;
+    background: #0056d2;
+    color: white;
+    border: none;
+    border-radius: 6px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-enroll:hover {
+    background: #0047b3;
+    text-decoration: none;
+    color: white;
+}
+
+/* No Courses State */
+.no-courses {
+    text-align: center;
+    padding: 80px 20px;
+    color: #6b7280;
+}
+
+.no-courses-icon {
+    font-size: 4rem;
+    margin-bottom: 24px;
+    color: #d1d5db;
+}
+
+.no-courses h3 {
+    font-size: 1.5rem;
+    color: #374151;
+    margin: 0 0 12px 0;
+}
+
+.no-courses p {
+    font-size: 1rem;
+    margin: 0 0 24px 0;
+    max-width: 500px;
+    margin-left: auto;
+    margin-right: auto;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .courses-header {
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+    
+    .courses-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .search-bar {
+        flex-direction: column;
+    }
+    
+    .filter-options {
+        grid-template-columns: 1fr;
+    }
+    
+    .course-footer {
+        flex-direction: column;
+        gap: 16px;
+        align-items: stretch;
+    }
+    
+    .course-actions {
+        justify-content: center;
+    }
+}
+</style>
+
+<script>
+// Simple search functionality
+document.getElementById('courseSearch').addEventListener('input', function(e) {
+    const searchTerm = e.target.value.toLowerCase();
+    const courseCards = document.querySelectorAll('.course-card');
+    
+    courseCards.forEach(card => {
+        const title = card.querySelector('.course-title').textContent.toLowerCase();
+        const description = card.querySelector('.course-description').textContent.toLowerCase();
+        
+        if (title.includes(searchTerm) || description.includes(searchTerm)) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+});
+
+// Filter functionality
+document.getElementById('departmentFilter').addEventListener('change', filterCourses);
+document.getElementById('statusFilter').addEventListener('change', filterCourses);
+
+function filterCourses() {
+    const department = document.getElementById('departmentFilter').value;
+    const status = document.getElementById('statusFilter').value;
+    const courseCards = document.querySelectorAll('.course-card');
+    
+    courseCards.forEach(card => {
+        const cardDepartment = card.dataset.department;
+        const cardStatus = card.dataset.status;
+        
+        const departmentMatch = !department || cardDepartment === department;
+        const statusMatch = !status || cardStatus === status;
+        
+        if (departmentMatch && statusMatch) {
+            card.style.display = 'block';
+        } else {
+            card.style.display = 'none';
+        }
+    });
+}
+</script>
+{% endblock %}
+        
+        .search-box {
+            position: relative;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.3);
+        }
+        
+        .filter-select {
+            width: 100%;
+            padding: 15px 20px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            background: rgba(255, 255, 255, 0.05);
+            color: #ffffff;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(5px);
+            -webkit-backdrop-filter: blur(5px);
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: #667eea;
+            background: rgba(255, 255, 255, 0.1);
+        }
+        
+        .filter-select option {
+            background: #1a1a1a;
+            color: #ffffff;
+        }
+        
+        .stats-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px 25px;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .stat-item {
+            text-align: center;
+        }
+        
+        .stat-number {
+            color: #4ade80;
+            font-size: 2rem;
+            font-weight: 700;
+            display: block;
+            margin-bottom: 5px;
+        }
+        
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .create-course-btn {
+            display: inline-block;
+            padding: 12px 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            font-weight: 600;
+            margin-bottom: 20px;
+            transition: all 0.3s ease;
+        }
+        
+        .create-course-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .courses-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(400px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+        
+        .course-card {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 25px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .course-card:hover {
+            transform: translateY(-5px);
+            background: rgba(255, 255, 255, 0.1);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+        }
+        
+        .course-header-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        
+        .course-title {
+            color: #ffffff;
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 5px;
+            flex: 1;
+        }
+        
+        .course-code {
+            color: #667eea;
+            font-weight: 500;
+            font-size: 0.9rem;
+            background: rgba(102, 126, 234, 0.1);
+            padding: 5px 10px;
+            border-radius: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+        
+        .course-description {
+            color: rgba(255, 255, 255, 0.8);
+            margin-bottom: 15px;
+            line-height: 1.4;
+            flex: 1;
+        }
+        
+        .course-meta-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+        
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .meta-label {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .meta-value {
+            color: #ffffff;
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        
+        .course-instructor {
+            color: #4ade80;
+        }
+        
+        .course-credits {
+            color: #fbbf24;
+        }
+        
+        .course-department {
+            color: #06b6d4;
+        }
+        
+        .course-status {
+            display: inline-block;
+            padding: 8px 16px;
+            border-radius: 25px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-active {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ade80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+        
+        .status-inactive {
+            background: rgba(239, 68, 68, 0.2);
+            color: #ef4444;
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+        
+        .status-completed {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3b82f6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+        
+        .course-footer {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: auto;
+            padding-top: 15px;
+        }
+        
+        .enrollment-info {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.85rem;
+        }
+        
+        .view-course-btn {
+            display: inline-block;
+            padding: 10px 20px;
+            background: rgba(102, 126, 234, 0.2);
+            color: #667eea;
+            text-decoration: none;
+            border-radius: 25px;
+            font-weight: 500;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+            transition: all 0.3s ease;
+        }
+        
+        .view-course-btn:hover {
+            background: rgba(102, 126, 234, 0.3);
+            transform: translateY(-1px);
+        }
+        
+        .no-courses {
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.2rem;
+            margin-top: 40px;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+        }
+        
+        .back-link {
+            display: inline-block;
+            margin-bottom: 20px;
+            color: rgba(255, 255, 255, 0.8);
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+        
+        .back-link:hover {
+            color: #667eea;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+        
+        .page-btn {
+            padding: 8px 16px;
+            background: rgba(255, 255, 255, 0.1);
+            color: #ffffff;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+        
+        .page-btn:hover, .page-btn.active {
+            background: rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+        
+        @media (max-width: 768px) {
+            .courses-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .courses-container {
+                padding: 30px 20px;
+            }
+            
+            .search-filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .stats-bar {
+                flex-direction: column;
+                gap: 15px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="main-container">
+        <div class="courses-container">
+            <div class="courses-header">
+                <a href="{{ url_for('dashboard') }}" class="back-link">← Back to Dashboard</a>
+                <h1>Course Catalog</h1>
+                {% if current_user.is_instructor() or current_user.is_admin() %}
+                    <a href="{{ url_for('create_course') }}" class="create-course-btn">+ Create New Course</a>
+                {% endif %}
+            </div>
+            
+            <!-- Search and Filter Section -->
+            <div class="search-filter-section">
+                <div class="search-filter-grid">
+                    <div class="search-box">
+                        <input type="text" class="search-input" placeholder="🔍 Search courses..." id="searchInput">
+                    </div>
+                    
+                    <select class="filter-select" id="departmentFilter">
+                        <option value="">All Departments</option>
+                        <option value="Computer Science">Computer Science</option>
+                        <option value="Mathematics">Mathematics</option>
+                        <option value="Physics">Physics</option>
+                        <option value="Chemistry">Chemistry</option>
+                        <option value="Biology">Biology</option>
+                        <option value="Engineering">Engineering</option>
+                        <option value="Business">Business</option>
+                        <option value="Arts">Arts</option>
+                    </select>
+                    
+                    <select class="filter-select" id="statusFilter">
+                        <option value="">All Status</option>
+                        <option value="Active">Active</option>
+                        <option value="Inactive">Inactive</option>
+                        <option value="Completed">Completed</option>
+                    </select>
+                    
+                    <select class="filter-select" id="creditsFilter">
+                        <option value="">All Credits</option>
+                        <option value="1">1 Credit</option>
+                        <option value="2">2 Credits</option>
+                        <option value="3">3 Credits</option>
+                        <option value="4">4 Credits</option>
+                        <option value="5+">5+ Credits</option>
+                    </select>
+                </div>
+            </div>
+            
+            <!-- Statistics Bar -->
+            <div class="stats-bar">
+                <div class="stat-item">
+                    <span class="stat-number">{{ courses|length }}</span>
+                    <span class="stat-label">Total Courses</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ courses|selectattr('status')|selectattr('status', 'equalto', 'Active')|list|length }}</span>
+                    <span class="stat-label">Active</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ courses|selectattr('department')|selectattr('department', 'equalto', 'Computer Science')|list|length }}</span>
+                    <span class="stat-label">CS Courses</span>
+                </div>
+                <div class="stat-item">
+                    <span class="stat-number">{{ courses|selectattr('credits')|selectattr('credits', 'equalto', 3)|list|length }}</span>
+                    <span class="stat-label">3 Credit</span>
+                </div>
+            </div>
+            
+            {% if courses %}
+                <div class="courses-grid" id="coursesGrid">
+                    {% for course in courses %}
+                        <div class="course-card" data-course-id="{{ course.course_id }}" 
+                             data-department="{{ course.department or 'Unknown' }}" 
+                             data-status="{{ course.status or 'Active' }}"
+                             data-credits="{{ course.credits }}"
+                             data-title="{{ course.course_name|lower }}"
+                             data-code="{{ course.course_code|lower }}"
+                             onclick="window.location.href='{{ url_for('course_details', course_id=course.course_id) }}'">
+                            
+                            <div class="course-header-info">
+                                <div class="course-title">{{ course.course_name }}</div>
+                                <div class="course-code">{{ course.course_code }}</div>
+                            </div>
+                            
+                            <div class="course-status status-{{ (course.status or 'Active')|lower }}">
+                                {{ course.status or 'Active' }}
+                            </div>
+                            
+                            <div class="course-description">
+                                {% if course.description %}
+                                    {{ course.description[:150] }}{% if course.description|length > 150 %}...{% endif %}
+                                {% else %}
+                                    No description available for this course. Check back later for more details.
+                                {% endif %}
+                            </div>
+                            
+                            <div class="course-meta-grid">
+                                <div class="meta-item">
+                                    <span class="meta-label">Instructor</span>
+                                    <span class="meta-value course-instructor">
+                                        {% if course.instructor_name %}
+                                            {{ course.instructor_name }}
+                                        {% else %}
+                                            TBA
+                                        {% endif %}
+                                    </span>
+                                </div>
+                                
+                                <div class="meta-item">
+                                    <span class="meta-label">Credits</span>
+                                    <span class="meta-value course-credits">{{ course.credits }}</span>
+                                </div>
+                                
+                                {% if course.department %}
+                                <div class="meta-item">
+                                    <span class="meta-label">Department</span>
+                                    <span class="meta-value course-department">{{ course.department }}</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if course.start_date %}
+                                <div class="meta-item">
+                                    <span class="meta-label">Start Date</span>
+                                    <span class="meta-value">{{ course.start_date }}</span>
+                                </div>
+                                {% endif %}
+                                
+                                {% if course.max_students %}
+                                <div class="meta-item">
+                                    <span class="meta-label">Capacity</span>
+                                    <span class="meta-value">{{ course.max_students }} students</span>
+                                </div>
+                                {% endif %}
+                            </div>
+                            
+                            <div class="course-footer">
+                                <div class="enrollment-info">
+                                    {% if current_user.is_student() %}
+                                        Click to enroll and view details
+                                    {% elif current_user.is_instructor() %}
+                                        {% if course.instructor_id == current_user.id %}
+                                            Your course - Click to manage
+                                        {% else %}
+                                            View course details
+                                        {% endif %}
+                                    {% else %}
+                                        Admin access - Full management
+                                    {% endif %}
+                                </div>
+                                <a href="{{ url_for('course_details', course_id=course.course_id) }}" class="view-course-btn">View Details →</a>
+                            </div>
+                        </div>
+                    {% endfor %}
+                </div>
+                
+                <!-- Pagination -->
+                <div class="pagination">
+                    <a href="#" class="page-btn active">1</a>
+                    <a href="#" class="page-btn">2</a>
+                    <a href="#" class="page-btn">3</a>
+                    <a href="#" class="page-btn">→</a>
+                </div>
+            {% else %}
+                <div class="no-courses">
+                    <h3>No Courses Available</h3>
+                    <p>
+                        {% if current_user.is_student() %}
+                            No courses are currently available. Please check back later or contact an administrator.
+                        {% elif current_user.is_instructor() %}
+                            You haven't created any courses yet. Create your first course to get started!
+                        {% else %}
+                            No courses exist in the system. Start by creating the first course.
+                        {% endif %}
+                    </p>
+                    {% if current_user.is_instructor() or current_user.is_admin() %}
+                        <a href="{{ url_for('create_course') }}" class="create-course-btn" style="margin-top: 20px;">Create Your First Course</a>
+                    {% endif %}
+                </div>
+            {% endif %}
+        </div>
+    </div>
+    
+    <script>
+        // Search functionality
+        document.getElementById('searchInput').addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            const courses = document.querySelectorAll('.course-card');
+            
+            courses.forEach(course => {
+                const title = course.dataset.title;
+                const code = course.dataset.code;
+                const department = course.dataset.department.toLowerCase();
+                const status = course.dataset.status.toLowerCase();
+                
+                if (title.includes(searchTerm) || 
+                    code.includes(searchTerm) || 
+                    department.includes(searchTerm) ||
+                    status.includes(searchTerm)) {
+                    course.style.display = 'flex';
+                } else {
+                    course.style.display = 'none';
+                }
+            });
+        });
+        
+        // Department filter
+        document.getElementById('departmentFilter').addEventListener('change', function(e) {
+            const selectedDept = e.target.value.toLowerCase();
+            const courses = document.querySelectorAll('.course-card');
+            
+            courses.forEach(course => {
+                const department = course.dataset.department.toLowerCase();
+                if (selectedDept === '' || department.includes(selectedDept)) {
+                    course.style.display = 'flex';
+                } else {
+                    course.style.display = 'none';
+                }
+            });
+        });
+        
+        // Status filter
+        document.getElementById('statusFilter').addEventListener('change', function(e) {
+            const selectedStatus = e.target.value.toLowerCase();
+            const courses = document.querySelectorAll('.course-card');
+            
+            courses.forEach(course => {
+                const status = course.dataset.status.toLowerCase();
+                if (selectedStatus === '' || status.includes(selectedStatus)) {
+                    course.style.display = 'flex';
+                } else {
+                    course.style.display = 'none';
+                }
+            });
+        });
+        
+        // Credits filter
+        document.getElementById('creditsFilter').addEventListener('change', function(e) {
+            const selectedCredits = e.target.value;
+            const courses = document.querySelectorAll('.course-card');
+            
+            courses.forEach(course => {
+                const credits = parseInt(course.dataset.credits);
+                let show = false;
+                
+                if (selectedCredits === '') {
+                    show = true;
+                } else if (selectedCredits === '5+') {
+                    show = credits >= 5;
+                } else {
+                    show = credits === parseInt(selectedCredits);
+                }
+                
+                course.style.display = show ? 'flex' : 'none';
+            });
+        });
+    </script>
+</body>
+</html>

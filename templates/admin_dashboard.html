@@ -1,0 +1,697 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard - EduLearn{% endblock %}
+
+{% block content %}
+<div class="admin-dashboard">
+    <!-- Admin Header -->
+    <div class="admin-header">
+        <div class="header-content">
+            <div class="header-info">
+                <h1>Admin Dashboard</h1>
+                <p class="header-subtitle">System overview and management controls</p>
+            </div>
+            <div class="admin-badge">
+                <i class="fas fa-shield-alt"></i>
+                <span>Administrator</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Key Statistics -->
+    <div class="stats-overview">
+        <h2>System Overview</h2>
+        <div class="stats-grid">
+            <div class="stat-card primary">
+                <div class="stat-icon">
+                    <i class="fas fa-users"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.total_users if stats else 0 }}</div>
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12% from last month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card success">
+                <div class="stat-icon">
+                    <i class="fas fa-book"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.total_courses if stats else 0 }}</div>
+                    <div class="stat-label">Total Courses</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8% from last month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card info">
+                <div class="stat-icon">
+                    <i class="fas fa-user-graduate"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.total_enrollments if stats else 0 }}</div>
+                    <div class="stat-label">Total Enrollments</div>
+                    <div class="stat-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>15% from last month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="stat-card warning">
+                <div class="stat-icon">
+                    <i class="fas fa-play-circle"></i>
+                </div>
+                <div class="stat-content">
+                    <div class="stat-number">{{ stats.active_courses if stats else 0 }}</div>
+                    <div class="stat-label">Active Courses</div>
+                    <div class="stat-change neutral">
+                        <i class="fas fa-minus"></i>
+                        <span>No change</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Management Actions -->
+    <div class="management-sections">
+        <!-- User Management -->
+        <div class="management-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-users-cog"></i>
+                    <h3>User Management</h3>
+                </div>
+                <a href="{{ url_for('user_management') }}" class="btn-manage">Manage All Users</a>
+            </div>
+            <div class="section-content">
+                <div class="user-stats">
+                    <div class="user-stat-item">
+                        <span class="stat-value">{{ stats.total_users if stats else 0 }}</span>
+                        <span class="stat-label">Total Users</span>
+                    </div>
+                    <div class="user-stat-item">
+                        <span class="stat-value">--</span>
+                        <span class="stat-label">Active Today</span>
+                    </div>
+                    <div class="user-stat-item">
+                        <span class="stat-value">--</span>
+                        <span class="stat-label">New This Week</span>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <button class="action-btn">
+                        <i class="fas fa-user-plus"></i>
+                        <span>Add New User</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-user-slash"></i>
+                        <span>Manage Permissions</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-download"></i>
+                        <span>Export Users</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Course Management -->
+        <div class="management-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    <h3>Course Management</h3>
+                </div>
+                <a href="{{ url_for('courses') }}" class="btn-manage">Manage All Courses</a>
+            </div>
+            <div class="section-content">
+                <div class="course-stats">
+                    <div class="course-stat-item">
+                        <span class="stat-value">{{ stats.total_courses if stats else 0 }}</span>
+                        <span class="stat-label">Total Courses</span>
+                    </div>
+                    <div class="course-stat-item">
+                        <span class="stat-value">{{ stats.active_courses if stats else 0 }}</span>
+                        <span class="stat-label">Active</span>
+                    </div>
+                    <div class="course-stat-item">
+                        <span class="stat-value">--</span>
+                        <span class="stat-label">Pending Review</span>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <a href="{{ url_for('create_course') }}" class="action-btn">
+                        <i class="fas fa-plus"></i>
+                        <span>Create Course</span>
+                    </a>
+                    <button class="action-btn">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Review Courses</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-chart-line"></i>
+                        <span>Course Analytics</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- System Settings -->
+        <div class="management-section">
+            <div class="section-header">
+                <div class="section-title">
+                    <i class="fas fa-cogs"></i>
+                    <h3>System Settings</h3>
+                </div>
+                <a href="#" class="btn-manage">System Configuration</a>
+            </div>
+            <div class="section-content">
+                <div class="system-info">
+                    <div class="info-item">
+                        <span class="info-label">Database Status</span>
+                        <span class="info-value status-online">
+                            <i class="fas fa-circle"></i>
+                            Online
+                        </span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">System Version</span>
+                        <span class="info-value">v2.1.0</span>
+                    </div>
+                    <div class="info-item">
+                        <span class="info-label">Last Backup</span>
+                        <span class="info-value">2 hours ago</span>
+                    </div>
+                </div>
+                <div class="quick-actions">
+                    <button class="action-btn">
+                        <i class="fas fa-database"></i>
+                        <span>Database Backup</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-file-export"></i>
+                        <span>Export Data</span>
+                    </button>
+                    <button class="action-btn">
+                        <i class="fas fa-bell"></i>
+                        <span>Notifications</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Recent Activity -->
+    <div class="recent-activity-section">
+        <h2>Recent System Activity</h2>
+        <div class="activity-timeline">
+            {% if recent_activity %}
+                {% for activity in recent_activity %}
+                <div class="activity-item">
+                    <div class="activity-icon">
+                        <i class="fas fa-plus-circle"></i>
+                    </div>
+                    <div class="activity-content">
+                        <h4>{{ activity.title }}</h4>
+                        <p class="activity-description">
+                            {{ activity.user }} {{ activity.status|lower }} a new course
+                        </p>
+                        <p class="activity-time">
+                            {% if activity.date and activity.date != 'None' %}
+                                {{ activity.date[:10] if activity.date else 'Recently' }}
+                            {% else %}
+                                Recently
+                            {% endif %}
+                        </p>
+                    </div>
+                </div>
+                {% endfor %}
+            {% else %}
+                <div class="no-activity">
+                    <div class="no-activity-icon">
+                        <i class="fas fa-info-circle"></i>
+                    </div>
+                    <h4>No Recent Activity</h4>
+                    <p>System has been quiet recently. Check back later for updates.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+.admin-dashboard {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Admin Header */
+.admin-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 40px;
+    border-radius: 16px;
+    margin: -20px -20px 40px -20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.admin-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.header-info h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.header-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.admin-badge {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: rgba(255, 255, 255, 0.2);
+    padding: 12px 20px;
+    border-radius: 50px;
+    backdrop-filter: blur(10px);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+}
+
+.admin-badge i {
+    font-size: 1.2rem;
+}
+
+/* Stats Overview */
+.stats-overview {
+    margin-bottom: 40px;
+}
+
+.stats-overview h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0 0 24px 0;
+}
+
+.stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 24px;
+}
+
+.stat-card {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 24px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.stat-card.primary .stat-icon {
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.stat-card.success .stat-icon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+}
+
+.stat-card.info .stat-icon {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+}
+
+.stat-card.warning .stat-icon {
+    background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+}
+
+.stat-icon {
+    width: 60px;
+    height: 60px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 1.5rem;
+}
+
+.stat-content {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 2rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 0.9rem;
+    color: #6b7280;
+    font-weight: 500;
+    margin-bottom: 8px;
+}
+
+.stat-change {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.stat-change.positive {
+    color: #10b981;
+}
+
+.stat-change.neutral {
+    color: #6b7280;
+}
+
+/* Management Sections */
+.management-sections {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 24px;
+    margin-bottom: 40px;
+}
+
+.management-section {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    overflow: hidden;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.section-header {
+    padding: 20px;
+    background: #f8fafc;
+    border-bottom: 1px solid #e5e5e5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-title i {
+    color: #0056d2;
+    font-size: 1.2rem;
+}
+
+.section-title h3 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0;
+}
+
+.btn-manage {
+    padding: 8px 16px;
+    background: #0056d2;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    transition: all 0.2s ease;
+}
+
+.btn-manage:hover {
+    background: #0047b3;
+    text-decoration: none;
+    color: white;
+}
+
+.section-content {
+    padding: 24px;
+}
+
+.user-stats, .course-stats {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+    margin-bottom: 24px;
+}
+
+.user-stat-item, .course-stat-item {
+    text-align: center;
+    padding: 16px;
+    background: #f8fafc;
+    border-radius: 8px;
+}
+
+.stat-value {
+    display: block;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 0.8rem;
+    color: #6b7280;
+}
+
+.system-info {
+    margin-bottom: 24px;
+}
+
+.info-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-label {
+    font-size: 0.9rem;
+    color: #6b7280;
+}
+
+.info-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1a202c;
+}
+
+.info-value.status-online {
+    color: #10b981;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.info-value.status-online i {
+    font-size: 0.6rem;
+}
+
+.quick-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.action-btn {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    color: #374151;
+    text-decoration: none;
+    font-weight: 500;
+    transition: all 0.2s ease;
+    cursor: pointer;
+}
+
+.action-btn:hover {
+    background: #e5e7eb;
+    text-decoration: none;
+    color: #374151;
+}
+
+.action-btn i {
+    color: #0056d2;
+    width: 16px;
+}
+
+/* Recent Activity */
+.recent-activity-section {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 32px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.recent-activity-section h2 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #1a202c;
+    margin: 0 0 24px 0;
+}
+
+.activity-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+}
+
+.activity-item {
+    display: flex;
+    gap: 16px;
+    padding: 20px 0;
+    border-bottom: 1px solid #f3f4f6;
+}
+
+.activity-item:last-child {
+    border-bottom: none;
+}
+
+.activity-icon {
+    width: 40px;
+    height: 40px;
+    background: #f0fdf4;
+    color: #10b981;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.activity-content h4 {
+    font-size: 1rem;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0 0 4px 0;
+}
+
+.activity-description {
+    font-size: 0.9rem;
+    color: #6b7280;
+    margin: 0 0 4px 0;
+}
+
+.activity-time {
+    font-size: 0.8rem;
+    color: #9ca3af;
+    margin: 0;
+}
+
+.no-activity {
+    text-align: center;
+    padding: 40px 20px;
+    color: #6b7280;
+}
+
+.no-activity-icon {
+    font-size: 3rem;
+    margin-bottom: 16px;
+    color: #d1d5db;
+}
+
+.no-activity h4 {
+    font-size: 1.2rem;
+    color: #374151;
+    margin: 0 0 8px 0;
+}
+
+.no-activity p {
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .admin-header {
+        padding: 40px 20px;
+        flex-direction: column;
+        gap: 20px;
+        text-align: center;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 16px;
+    }
+    
+    .header-info h1 {
+        font-size: 2rem;
+    }
+    
+    .stats-grid {
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+    }
+    
+    .management-sections {
+        grid-template-columns: 1fr;
+    }
+    
+    .user-stats, .course-stats {
+        grid-template-columns: 1fr;
+        gap: 12px;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        gap: 12px;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

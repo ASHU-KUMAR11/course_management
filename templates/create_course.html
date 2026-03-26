@@ -1,0 +1,538 @@
+{% extends "base.html" %}
+
+{% block title %}Create Course - EduLearn{% endblock %}
+
+{% block content %}
+<div class="create-course-page">
+    <!-- Header Section -->
+    <div class="create-header">
+        <div class="header-content">
+            <div class="header-info">
+                <h1>Create New Course</h1>
+                <p class="header-subtitle">Design and launch your educational content</p>
+            </div>
+            <div class="header-steps">
+                <div class="step active">
+                    <span class="step-number">1</span>
+                    <span class="step-label">Course Info</span>
+                </div>
+                <div class="step">
+                    <span class="step-number">2</span>
+                    <span class="step-label">Content</span>
+                </div>
+                <div class="step">
+                    <span class="step-number">3</span>
+                    <span class="step-label">Publish</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Form Section -->
+    <div class="form-container">
+        <form method="POST" class="course-form" id="createCourseForm">
+            <!-- Basic Information -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-info-circle"></i>
+                        <h3>Basic Information</h3>
+                    </div>
+                    <p class="section-description">Provide essential details about your course</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label for="course_name">Course Name *</label>
+                        <input type="text" id="course_name" name="course_name" required
+                               placeholder="e.g., Introduction to Web Development">
+                        <span class="form-hint">Choose a clear, descriptive title for your course</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="course_code">Course Code *</label>
+                        <input type="text" id="course_code" name="course_code" required
+                               placeholder="e.g., CS101">
+                        <span class="form-hint">Unique identifier for the course</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="department">Department *</label>
+                        <select id="department" name="department" required>
+                            <option value="">Select Department</option>
+                            <option value="Computer Science">Computer Science</option>
+                            <option value="Mathematics">Mathematics</option>
+                            <option value="Physics">Physics</option>
+                            <option value="Chemistry">Chemistry</option>
+                            <option value="Biology">Biology</option>
+                            <option value="Engineering">Engineering</option>
+                            <option value="Business">Business</option>
+                            <option value="Arts">Arts</option>
+                            <option value="Medicine">Medicine</option>
+                        </select>
+                        <span class="form-hint">Academic department or category</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="credits">Credits *</label>
+                        <input type="number" id="credits" name="credits" min="1" max="10" required
+                               placeholder="3">
+                        <span class="form-hint">Number of credit hours</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="max_students">Maximum Students</label>
+                        <input type="number" id="max_students" name="max_students" min="1" max="500"
+                               placeholder="50">
+                        <span class="form-hint">Leave empty for unlimited enrollment</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="status">Course Status *</label>
+                        <select id="status" name="status" required>
+                            <option value="">Select Status</option>
+                            <option value="Active">Active</option>
+                            <option value="Upcoming">Upcoming</option>
+                            <option value="Draft">Draft</option>
+                        </select>
+                        <span class="form-hint">Current status of the course</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Schedule Information -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-calendar-alt"></i>
+                        <h3>Schedule Information</h3>
+                    </div>
+                    <p class="section-description">Set the course timeline and duration</p>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="start_date">Start Date</label>
+                        <input type="date" id="start_date" name="start_date">
+                        <span class="form-hint">When the course begins</span>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="end_date">End Date</label>
+                        <input type="date" id="end_date" name="end_date">
+                        <span class="form-hint">When the course concludes</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Course Description -->
+            <div class="form-section">
+                <div class="section-header">
+                    <div class="section-title">
+                        <i class="fas fa-align-left"></i>
+                        <h3>Course Description</h3>
+                    </div>
+                    <p class="section-description">Provide detailed information about the course content</p>
+                </div>
+                
+                <div class="form-group full-width">
+                    <label for="description">Course Description *</label>
+                    <textarea id="description" name="description" rows="6" required
+                              placeholder="Describe what students will learn, course objectives, prerequisites, and any other relevant information..."></textarea>
+                    <span class="form-hint">Minimum 50 characters recommended</span>
+                    <div class="char-counter">
+                        <span id="charCount">0</span> / 500 characters
+                    </div>
+                </div>
+            </div>
+
+            <!-- Form Actions -->
+            <div class="form-actions">
+                <div class="action-buttons">
+                    <button type="button" class="btn-secondary" onclick="window.history.back()">
+                        <i class="fas fa-arrow-left"></i>
+                        Cancel
+                    </button>
+                    <button type="reset" class="btn-outline">
+                        <i class="fas fa-redo"></i>
+                        Reset Form
+                    </button>
+                    <button type="submit" class="btn-primary">
+                        <i class="fas fa-plus-circle"></i>
+                        Create Course
+                    </button>
+                </div>
+                
+                <div class="form-notice">
+                    <i class="fas fa-info-circle"></i>
+                    <span>By creating this course, you agree to our educational content guidelines and terms of service.</span>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.create-course-page {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 0;
+}
+
+/* Header Section */
+.create-header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    padding: 60px 40px;
+    border-radius: 16px;
+    margin: -20px -20px 40px -20px;
+    position: relative;
+    overflow: hidden;
+}
+
+.create-header::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs><pattern id="grain" width="100" height="100" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="1" fill="rgba(255,255,255,0.1)"/><circle cx="75" cy="75" r="1" fill="rgba(255,255,255,0.1)"/></pattern></defs><rect width="100" height="100" fill="url(%23grain)"/></svg>');
+    opacity: 0.3;
+}
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+    z-index: 1;
+}
+
+.header-info h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 0 0 8px 0;
+}
+
+.header-subtitle {
+    font-size: 1.1rem;
+    opacity: 0.9;
+    margin: 0;
+}
+
+.header-steps {
+    display: flex;
+    gap: 24px;
+}
+
+.step {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    opacity: 0.6;
+    transition: all 0.3s ease;
+}
+
+.step.active {
+    opacity: 1;
+}
+
+.step-number {
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.2);
+    border: 2px solid rgba(255, 255, 255, 0.3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 600;
+    backdrop-filter: blur(10px);
+}
+
+.step.active .step-number {
+    background: rgba(255, 255, 255, 0.3);
+    border-color: rgba(255, 255, 255, 0.5);
+}
+
+.step-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+/* Form Container */
+.form-container {
+    background: white;
+    border: 1px solid #e5e5e5;
+    border-radius: 16px;
+    padding: 40px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.course-form {
+    display: flex;
+    flex-direction: column;
+    gap: 40px;
+}
+
+/* Form Sections */
+.form-section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.section-header {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.section-title i {
+    color: #0056d2;
+    font-size: 1.2rem;
+}
+
+.section-title h3 {
+    font-size: 1.3rem;
+    font-weight: 600;
+    color: #1a202c;
+    margin: 0;
+}
+
+.section-description {
+    color: #6b7280;
+    font-size: 0.9rem;
+    margin: 0;
+}
+
+/* Form Grid */
+.form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 24px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.form-group.full-width {
+    grid-column: 1 / -1;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #374151;
+    font-size: 0.9rem;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    padding: 12px 16px;
+    border: 2px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.95rem;
+    transition: all 0.2s ease;
+    background: white;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    outline: none;
+    border-color: #0056d2;
+    box-shadow: 0 0 0 3px rgba(0, 86, 210, 0.1);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 120px;
+}
+
+.form-hint {
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+.char-counter {
+    text-align: right;
+    font-size: 0.8rem;
+    color: #6b7280;
+    margin-top: 4px;
+}
+
+/* Form Actions */
+.form-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    padding-top: 24px;
+    border-top: 1px solid #e5e5e5;
+}
+
+.action-buttons {
+    display: flex;
+    gap: 16px;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+}
+
+.btn-primary, .btn-secondary, .btn-outline {
+    padding: 12px 24px;
+    border: none;
+    border-radius: 8px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-decoration: none;
+}
+
+.btn-primary {
+    background: linear-gradient(135deg, #0056d2 0%, #0047b3 100%);
+    color: white;
+    box-shadow: 0 2px 8px rgba(0, 86, 210, 0.2);
+}
+
+.btn-primary:hover {
+    background: linear-gradient(135deg, #0047b3 0%, #0038a1 100%);
+    box-shadow: 0 4px 16px rgba(0, 86, 210, 0.3);
+    text-decoration: none;
+    color: white;
+}
+
+.btn-secondary {
+    background: #f3f4f6;
+    color: #374151;
+    border: 1px solid #e5e7eb;
+}
+
+.btn-secondary:hover {
+    background: #e5e7eb;
+    text-decoration: none;
+    color: #374151;
+}
+
+.btn-outline {
+    background: white;
+    color: #6b7280;
+    border: 2px solid #e5e7eb;
+}
+
+.btn-outline:hover {
+    background: #f9fafb;
+    border-color: #d1d5db;
+    text-decoration: none;
+    color: #6b7280;
+}
+
+.form-notice {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 16px;
+    background: #f8fafc;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    color: #6b7280;
+}
+
+.form-notice i {
+    color: #0056d2;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .create-header {
+        padding: 40px 20px;
+        flex-direction: column;
+        gap: 24px;
+        text-align: center;
+    }
+    
+    .header-content {
+        flex-direction: column;
+        gap: 20px;
+    }
+    
+    .header-info h1 {
+        font-size: 2rem;
+    }
+    
+    .header-steps {
+        justify-content: center;
+    }
+    
+    .form-container {
+        padding: 24px;
+    }
+    
+    .form-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .action-buttons {
+        flex-direction: column;
+    }
+    
+    .btn-primary, .btn-secondary, .btn-outline {
+        justify-content: center;
+        width: 100%;
+    }
+}
+</style>
+
+<script>
+// Character counter for description
+document.getElementById('description').addEventListener('input', function() {
+    const charCount = this.value.length;
+    const charCounter = document.getElementById('charCount');
+    charCounter.textContent = charCount;
+    
+    if (charCount > 500) {
+        charCounter.style.color = '#ef4444';
+    } else if (charCount > 400) {
+        charCounter.style.color = '#f59e0b';
+    } else {
+        charCounter.style.color = '#6b7280';
+    }
+});
+
+// Form validation
+document.getElementById('createCourseForm').addEventListener('submit', function(e) {
+    const description = document.getElementById('description').value;
+    if (description.length < 50) {
+        e.preventDefault();
+        alert('Please provide at least 50 characters for the course description.');
+    }
+});
+
+// Date validation
+document.getElementById('end_date').addEventListener('change', function() {
+    const startDate = document.getElementById('start_date').value;
+    const endDate = this.value;
+    
+    if (startDate && endDate && startDate > endDate) {
+        this.setCustomValidity('End date must be after start date');
+    } else {
+        this.setCustomValidity('');
+    }
+});
+</script>
+{% endblock %}
